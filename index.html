@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+  <title>✨ Emoji Translator | text → emojis</title>
+  <!-- Font Awesome 6 (icons for buttons) -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, rgb(11, 11, 41), rgb(16, 2, 70));
+      padding: 1.5rem;
+    }
+
+    .glass-card {
+      background: rgba(20, 25, 40, 0.7);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-radius: 2rem;
+      padding: 2rem;
+      width: min(100%, 900px);
+      box-shadow: 0 25px 45px -12px rgba(0, 0, 0, 0.5), 0 1px 2px rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: all 0.2s;
+    }
+
+    h1 {
+      font-size: 2.2rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #fff, #ffd966);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-align: center;
+      letter-spacing: -0.5px;
+      margin-bottom: 0.5rem;
+    }
+
+    .sub {
+      text-align: center;
+      color: rgba(220, 220, 255, 0.6);
+      font-size: 0.9rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px dashed rgba(255,255,255,0.15);
+      display: inline-block;
+      width: auto;
+      margin-left: auto;
+      margin-right: auto;
+      padding-bottom: 0.5rem;
+    }
+
+    .input-area, .output-area {
+      background: rgba(0, 0, 0, 0.3);
+      border-radius: 1.5rem;
+      padding: 0.2rem;
+      margin-bottom: 1.5rem;
+      border: 1px solid rgba(255, 255, 255, 0.05);
+    }
+
+    textarea {
+      width: 100%;
+      background: rgba(10, 12, 20, 0.6);
+      border: none;
+      border-radius: 1.5rem;
+      padding: 1.2rem 1.5rem;
+      color: white;
+      font-size: 1.1rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+      font-family: inherit;
+    }
+
+    textarea::placeholder {
+      color: rgba(255, 255, 255, 0.3);
+    }
+
+    .output-box {
+      background: rgba(10, 12, 20, 0.6);
+      border-radius: 1.5rem;
+      padding: 1.2rem 1.5rem;
+      min-height: 120px;
+      color: #ffecb3;
+      font-size: 1.2rem;
+      line-height: 1.5;
+      word-break: break-word;
+      white-space: pre-wrap;
+    }
+
+    .button-group {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1rem;
+      margin: 1.5rem 0 1rem;
+    }
+
+    .btn {
+      background: rgba(70, 100, 150, 0.5);
+      border: none;
+      border-radius: 3rem;
+      padding: 0.7rem 1.8rem;
+      font-size: 1rem;
+      font-weight: 500;
+      color: white;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      cursor: pointer;
+      transition: 0.2s;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .btn-primary {
+      background: rgba(220, 120, 80, 0.7);
+    }
+
+    .btn-primary:hover {
+      background: rgba(240, 140, 100, 0.9);
+      transform: scale(1.02);
+    }
+
+    .btn:hover {
+      transform: scale(1.02);
+      background: rgba(90, 130, 190, 0.7);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .examples {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    .example-chip {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 2rem;
+      padding: 0.4rem 1rem;
+      font-size: 0.8rem;
+      color: #ddd;
+      cursor: pointer;
+      transition: 0.1s;
+      border: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .example-chip:hover {
+      background: rgba(255, 200, 100, 0.3);
+      color: white;
+      transform: scale(1.02);
+    }
+
+    .footer-note {
+      text-align: center;
+      color: rgba(200, 200, 240, 0.25);
+      font-size: 0.7rem;
+      margin-top: 1.8rem;
+    }
+
+    .copy-feedback {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #1e2a3a;
+      backdrop-filter: blur(10px);
+      color: #ffd966;
+      padding: 0.5rem 1.2rem;
+      border-radius: 3rem;
+      font-size: 0.85rem;
+      border: 1px solid rgba(255,215,0,0.3);
+      opacity: 0;
+      transition: opacity 0.2s;
+      pointer-events: none;
+      z-index: 200;
+      font-weight: 500;
+    }
+
+    @media (max-width: 550px) {
+      .glass-card {
+        padding: 1.2rem;
+      }
+      .btn {
+        padding: 0.5rem 1.2rem;
+        font-size: 0.85rem;
+      }
+      .output-box {
+        font-size: 1rem;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="glass-card">
+  <h1><i class="fas fa-smile-wink"></i> Emoji Translator</h1>
+  <div style="text-align: center;">
+    <span class="sub">text → emojis · convert karo</span>
+  </div>
+
+  <div class="input-area">
+    <textarea id="inputText" rows="3" placeholder="Type your message here...&#10;Example: I love pizza and coffee! Let's go to the beach 🌊"></textarea>
+  </div>
+
+  <div class="button-group">
+    <button class="btn btn-primary" id="translateBtn"><i class="fas fa-magic"></i> Translate</button>
+    <button class="btn" id="copyBtn"><i class="fas fa-copy"></i> Copy result</button>
+    <button class="btn" id="clearBtn"><i class="fas fa-eraser"></i> Clear</button>
+  </div>
+
+  <div class="output-area">
+    <div class="output-box" id="outputBox">✨ translated emojis will appear here ✨</div>
+  </div>
+
+  <div class="examples">
+    <span class="example-chip" data-text="I am so happy and excited!">😊 happy & excited</span>
+    <span class="example-chip" data-text="I love pizza, coffee and ice cream">🍕 love pizza & coffee</span>
+    <span class="example-chip" data-text="Let's go to the beach, swim and relax">🏖️ beach vibes</span>
+    <span class="example-chip" data-text="You are amazing and beautiful">💖 you are amazing</span>
+    <span class="example-chip" data-text="Good morning! Have a wonderful day">🌞 good morning</span>
+  </div>
+
+  <div class="footer-note">
+    <i class="fas fa-grin-tongue-squint"></i> replaces common words with emojis · try typing anything!
+  </div>
+</div>
+
+<div class="copy-feedback" id="copyFeedback"><i class="fas fa-check-circle"></i> copied!</div>
+
+<script>
+  (function() {
+    // ---------- EMOJI DICTIONARY (word → emoji) ----------
+    // comprehensive map for common english words (and a few hindi friendly)
+    const emojiMap = new Map([
+      // emotions & people
+      ["happy", "😊"], ["happiness", "😊"], ["joy", "😄"], ["sad", "😢"], ["cry", "😭"],
+      ["love", "❤️"], ["like", "👍"], ["dislike", "👎"], ["angry", "😠"], ["mad", "😤"],
+      ["excited", "🤩"], ["scared", "😨"], ["funny", "😂"], ["cool", "😎"], ["wow", "😲"],
+      ["smile", "😊"], ["laugh", "😆"], ["crying", "😭"], ["heart", "❤️"], ["broken", "💔"],
+      ["kiss", "😘"], ["hug", "🤗"], ["fire", "🔥"], ["lit", "🔥"], ["party", "🎉"],
+      ["celebration", "🎊"], ["gift", "🎁"], ["star", "⭐"], ["moon", "🌙"], ["sun", "☀️"],
+      
+      // greetings & time
+      ["hello", "👋"], ["hi", "👋"], ["hey", "👋"], ["good", "👍"], ["morning", "🌅"],
+      ["evening", "🌆"], ["night", "🌙"], ["bye", "👋"], ["goodbye", "👋"], ["thank", "🙏"],
+      ["thanks", "🙏"], ["please", "🙏"], ["sorry", "😔"], ["welcome", "🤝"],
+      
+      // food & drink
+      ["pizza", "🍕"], ["burger", "🍔"], ["fries", "🍟"], ["coffee", "☕"], ["tea", "🍵"],
+      ["water", "💧"], ["beer", "🍺"], ["wine", "🍷"], ["cake", "🍰"], ["icecream", "🍦"],
+      ["ice cream", "🍦"], ["chocolate", "🍫"], ["apple", "🍎"], ["banana", "🍌"],
+      ["grape", "🍇"], ["cherry", "🍒"], ["strawberry", "🍓"], ["taco", "🌮"],
+      ["sushi", "🍣"], ["egg", "🥚"], ["bread", "🍞"], ["cheese", "🧀"], ["milk", "🥛"],
+      ["candy", "🍬"], ["cookie", "🍪"], ["donut", "🍩"],
+      
+      // animals
+      ["dog", "🐶"], ["cat", "🐱"], ["mouse", "🐭"], ["rabbit", "🐰"], ["fox", "🦊"],
+      ["bear", "🐻"], ["panda", "🐼"], ["koala", "🐨"], ["monkey", "🐒"], ["bird", "🐦"],
+      ["chicken", "🐔"], ["duck", "🦆"], ["owl", "🦉"], ["fish", "🐟"], ["shark", "🦈"],
+      ["whale", "🐳"], ["dolphin", "🐬"], ["butterfly", "🦋"], ["bee", "🐝"], ["ant", "🐜"],
+      
+      // nature
+      ["flower", "🌸"], ["rose", "🌹"], ["tree", "🌳"], ["leaf", "🍃"], ["mountain", "⛰️"],
+      ["ocean", "🌊"], ["sea", "🌊"], ["river", "🏞️"], ["rain", "☔"], ["snow", "❄️"],
+      ["cloud", "☁️"], ["storm", "⛈️"], ["rainbow", "🌈"], ["sunshine", "☀️"],
+      
+      // activities & objects
+      ["music", "🎵"], ["song", "🎶"], ["dance", "💃"], ["movie", "🎬"], ["film", "🎥"],
+      ["camera", "📸"], ["phone", "📱"], ["computer", "💻"], ["game", "🎮"], ["sport", "⚽"],
+      ["football", "⚽"], ["basketball", "🏀"], ["tennis", "🎾"], ["car", "🚗"], ["bike", "🚲"],
+      ["bus", "🚌"], ["train", "🚆"], ["plane", "✈️"], ["rocket", "🚀"], ["book", "📖"],
+      ["pen", "✒️"], ["guitar", "🎸"], ["piano", "🎹"], ["art", "🎨"], ["work", "💼"],
+      ["school", "🏫"], ["home", "🏠"], ["house", "🏡"], ["city", "🏙️"], ["beach", "🏖️"],
+      ["camping", "🏕️"], ["travel", "🧳"], ["holiday", "✈️"], ["vacation", "🏝️"],
+      
+      // misc & reactions
+      ["yes", "✅"], ["no", "❌"], ["ok", "👌"], ["perfect", "✨"], ["beautiful", "🌸"],
+      ["amazing", "🤩"], ["awesome", "😎"], ["great", "🔥"], ["nice", "👍"], ["love", "❤️"],
+      ["cool", "😎"], ["fun", "🎉"], ["boring", "😴"], ["sleep", "😴"], ["dream", "💭"],
+      ["time", "⏰"], ["clock", "🕒"], ["watch", "⌚"], ["money", "💰"], ["cash", "💵"],
+      ["gift", "🎁"], ["birthday", "🎂"], ["wedding", "💍"], ["congrats", "🎉"],
+      
+      // action verbs
+      ["run", "🏃"], ["walk", "🚶"], ["swim", "🏊"], ["fly", "🕊️"], ["eat", "🍽️"],
+      ["drink", "🥤"], ["cook", "🍳"], ["read", "📚"], ["write", "✍️"], ["sing", "🎤"],
+      ["play", "🎮"], ["watch", "👀"], ["listen", "👂"], ["think", "💭"], ["work", "💻"],
+      ["relax", "🧘"], ["pray", "🙏"], ["shop", "🛍️"], ["drive", "🚗"]
+    ]);
+    
+    // additional multi-word handling (simple replacements before word splitting)
+    // we'll also apply some phrase replacements first for better accuracy
+    const phraseMap = new Map([
+      ["ice cream", "🍦"], ["good morning", "🌞"], ["good night", "🌙"], ["thank you", "🙏"],
+      ["I love", "❤️"], ["so happy", "😊"], ["very sad", "😢"], ["let's go", "🚀"],
+      ["see you", "👋"], ["take care", "🤗"], ["have fun", "🎉"], ["good luck", "🍀"]
+    ]);
+    
+    // helper: normalize and replace phrases (longest match first)
+    function replacePhrases(text) {
+      let result = text;
+      // sort phrases by length descending to avoid partial overlaps
+      const sortedPhrases = Array.from(phraseMap.keys()).sort((a,b) => b.length - a.length);
+      for (let phrase of sortedPhrases) {
+        const regex = new RegExp(`\\b${escapeRegex(phrase)}\\b`, 'gi');
+        result = result.replace(regex, phraseMap.get(phrase));
+      }
+      return result;
+    }
+    
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+    
+    // main translation: preserve punctuation & spacing using tokenization
+    function translateToEmojis(rawText) {
+      if (!rawText.trim()) return "✨ (type something to translate) ✨";
+      
+      // first apply phrase-level replacements
+      let text = replacePhrases(rawText);
+      
+      // tokenize by word boundaries (keep non-word tokens like spaces, punctuation)
+      const tokens = text.split(/(\w+(?:'\w+)?|\W+)/);
+      const translatedTokens = tokens.map(token => {
+        // if token is a word (letters/numbers/apostrophe)
+        if (/^\w+(?:'\w+)?$/.test(token)) {
+          const lowerWord = token.toLowerCase();
+          if (emojiMap.has(lowerWord)) {
+            return emojiMap.get(lowerWord);
+          }
+          // also check if the token has trailing punctuation? but we already isolated words.
+          return token;
+        }
+        // keep punctuation and spaces unchanged
+        return token;
+      });
+      
+      let final = translatedTokens.join('');
+      // clean up multiple spaces if any, but keep structure
+      final = final.replace(/\s+/g, ' ').trim();
+      return final || "✨ (no words matched) ✨";
+    }
+    
+    // DOM elements
+    const inputTextarea = document.getElementById('inputText');
+    const outputBox = document.getElementById('outputBox');
+    const translateBtn = document.getElementById('translateBtn');
+    const copyBtn = document.getElementById('copyBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const copyFeedback = document.getElementById('copyFeedback');
+    const exampleChips = document.querySelectorAll('.example-chip');
+    
+    // translate and update UI
+    function performTranslation() {
+      const rawInput = inputTextarea.value;
+      const translated = translateToEmojis(rawInput);
+      outputBox.innerHTML = translated;
+      return translated;
+    }
+    
+    // copy result to clipboard
+    function copyResult() {
+      const resultText = outputBox.innerText;
+      if (!resultText || resultText === "✨ translated emojis will appear here ✨" || resultText.includes("type something")) {
+        showCopyFeedback("Nothing to copy!");
+        return;
+      }
+      if (!navigator.clipboard) {
+        alert("Clipboard not supported");
+        return;
+      }
+      navigator.clipboard.writeText(resultText).then(() => {
+        showCopyFeedback("✅ emojis copied!");
+      }).catch(() => alert("Copy failed"));
+    }
+    
+    function showCopyFeedback(msg) {
+      copyFeedback.innerHTML = `<i class="fas fa-check-circle"></i> ${msg}`;
+      copyFeedback.classList.add('show');
+      setTimeout(() => copyFeedback.classList.remove('show'), 1200);
+    }
+    
+    function clearAll() {
+      inputTextarea.value = '';
+      outputBox.innerHTML = '✨ translated emojis will appear here ✨';
+    }
+    
+    // event listeners
+    translateBtn.addEventListener('click', performTranslation);
+    copyBtn.addEventListener('click', copyResult);
+    clearBtn.addEventListener('click', clearAll);
+    
+    // example chips: fill textarea and auto-translate
+    exampleChips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        const exampleText = chip.getAttribute('data-text');
+        if (exampleText) {
+          inputTextarea.value = exampleText;
+          performTranslation();
+        }
+      });
+    });
+    
+    // optional: auto-translate when typing with a small delay? but we keep button for clarity
+    // you can also press Enter (Ctrl+Enter) in textarea to translate
+    inputTextarea.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+        e.preventDefault();
+        performTranslation();
+      }
+    });
+    
+    // initial demo translation
+    // set a fun default example to show capability
+    inputTextarea.value = "I love pizza and coffee! Today is a good morning, let's go to the beach and relax.";
+    performTranslation();
+  })();
+</script>
+</body>
+</html>
